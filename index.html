@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks 2026</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            color: #1a73e8;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #5f6368;
+            font-size: 1.1em;
+        }
+
+        #search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #search-input {
+            width: 50%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 1em;
+            outline: none;
+            transition: box-shadow 0.2s;
+        }
+
+        #search-input:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 5px rgba(26, 115, 232, 0.5);
+        }
+
+        .schedule-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .talk, .break {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            transition: transform 0.2s;
+        }
+        
+        .talk:hover {
+            transform: translateY(-5px);
+        }
+
+        .time {
+            width: 120px;
+            flex-shrink: 0;
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 1.1em;
+        }
+
+        .details {
+            flex-grow: 1;
+        }
+
+        .details h2 {
+            margin: 0 0 10px;
+            font-size: 1.5em;
+        }
+
+        .speakers {
+            font-style: italic;
+            color: #5f6368;
+            margin-bottom: 15px;
+        }
+
+        .category {
+            margin-top: 15px;
+        }
+
+        .category span {
+            display: inline-block;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+
+        .break {
+            font-size: 1.2em;
+            font-weight: bold;
+            align-items: center;
+            justify-content: center;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks 2026</h1>
+            <p>A 1-Day Virtual Conference for Developers</p>
+        </header>
+
+        <div id="search-container">
+            <input type="text" id="search-input" placeholder="Search by category...">
+        </div>
+
+        <div id="schedule-container" class="schedule-container">
+            <!-- Schedule will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talks = [
+          {
+            "title": "The Future of JavaScript Frameworks",
+            "speakers": ["Jane Doe"],
+            "category": ["JavaScript", "Web Development", "Frontend"],
+            "duration": 60,
+            "description": "A deep dive into the trends and future of modern JavaScript frameworks. We'll explore the current landscape and what's next for React, Vue, and Angular."
+          },
+          {
+            "title": "Building Scalable APIs with Node.js",
+            "speakers": ["John Smith"],
+            "category": ["Node.js", "Backend", "API"],
+            "duration": 60,
+            "description": "Learn how to design and build APIs that can handle millions of requests. We will cover best practices for performance, security, and scalability."
+          },
+          {
+            "title": "CSS Grid and Flexbox: A Deep Dive",
+            "speakers": ["Alice Johnson", "Bob Brown"],
+            "category": ["CSS", "Frontend", "Web Design"],
+            "duration": 60,
+            "description": "Master the modern CSS layout techniques. This talk will cover advanced use cases of CSS Grid and Flexbox to create complex and responsive layouts."
+          },
+          {
+            "title": "Introduction to Machine Learning with Python",
+            "speakers": ["Charlie Davis"],
+            "category": ["Python", "Machine Learning", "AI"],
+            "duration": 60,
+            "description": "An introductory session for developers looking to get started with machine learning. We will use Python and popular libraries like scikit-learn to build our first models."
+          },
+          {
+            "title": "DevOps for a Small Team",
+            "speakers": ["Diana Miller"],
+            "category": ["DevOps", "CI/CD", "Cloud"],
+            "duration": 60,
+            "description": "You don't need a large team to have great DevOps practices. This talk will show you how to implement CI/CD, monitoring, and automated deployments for your small team."
+          },
+          {
+            "title": "The Art of Debugging",
+            "speakers": ["Eve Wilson"],
+            "category": ["Web Development", "Tools"],
+            "duration": 60,
+            "description": "Learn effective strategies and tools for debugging web applications. This session will cover browser developer tools, logging, and how to approach complex bugs."
+          }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const searchInput = document.getElementById('search-input');
+
+            const formatTime = (date) => {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            const generateSchedule = () => {
+                const schedule = [];
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+                talks.forEach((talk, index) => {
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(currentTime.getTime() + talk.duration * 60000);
+                    
+                    schedule.push({ type: 'talk', data: talk, startTime, endTime });
+
+                    currentTime = new Date(endTime.getTime() + 10 * 60000); // 10-minute break
+
+                    if (index === 2) { // Lunch break after the 3rd talk
+                        const lunchStartTime = new Date(currentTime);
+                        const lunchEndTime = new Date(currentTime.getTime() + 60 * 60000);
+                        schedule.push({ type: 'break', name: 'Lunch Break', startTime: lunchStartTime, endTime: lunchEndTime });
+                        currentTime = lunchEndTime;
+                    }
+                });
+
+                return schedule;
+            }
+
+            const renderSchedule = (schedule) => {
+                scheduleContainer.innerHTML = '';
+                schedule.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    
+                    const time = document.createElement('div');
+                    time.className = 'time';
+                    time.textContent = `${formatTime(item.startTime)} - ${formatTime(item.endTime)}`;
+                    
+                    itemElement.appendChild(time);
+                    
+                    if (item.type === 'talk') {
+                        itemElement.classList.add('talk');
+                        itemElement.dataset.id = item.data.title;
+
+                        const details = document.createElement('div');
+                        details.className = 'details';
+                        
+                        const title = document.createElement('h2');
+                        title.textContent = item.data.title;
+                        
+                        const speakers = document.createElement('div');
+                        speakers.className = 'speakers';
+                        speakers.textContent = `By: ${item.data.speakers.join(', ')}`;
+
+                        const description = document.createElement('p');
+                        description.textContent = item.data.description;
+
+                        const category = document.createElement('div');
+                        category.className = 'category';
+                        item.data.category.forEach(cat => {
+                            const span = document.createElement('span');
+                            span.textContent = cat;
+                            category.appendChild(span);
+                        });
+
+                        details.appendChild(title);
+                        details.appendChild(speakers);
+                        details.appendChild(description);
+                        details.appendChild(category);
+                        itemElement.appendChild(details);
+
+                    } else if (item.type === 'break') {
+                        itemElement.classList.add('break');
+                        
+                        const name = document.createElement('div');
+                        name.textContent = item.name;
+                        itemElement.appendChild(name);
+                    }
+                    
+                    scheduleContainer.appendChild(itemElement);
+                });
+            }
+
+            const schedule = generateSchedule();
+            renderSchedule(schedule);
+
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const talkElements = document.querySelectorAll('.talk');
+
+                talkElements.forEach(talkElement => {
+                    const title = talkElement.dataset.id;
+                    const talkData = talks.find(t => t.title === title);
+                    const categories = talkData.category.map(c => c.toLowerCase());
+                    
+                    const matches = categories.some(cat => cat.includes(searchTerm));
+
+                    if (matches) {
+                        talkElement.classList.remove('hidden');
+                    } else {
+                        talkElement.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
